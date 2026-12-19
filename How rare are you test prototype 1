@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Rare Are You? | Human Trait Rarity Test</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #161822;
+      --accent: #6c5ce7;
+      --accent-glow: rgba(108, 92, 231, 0.4);
+      --text: #ffffff;
+      --muted: #9aa0b8;
+      --yes: #00b894;
+      --no: #2d3142;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(108, 92, 231, 0.15);
+      color: #a29bfe;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #232636;
+      border-radius: 10px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6c5ce7, #00cec9);
+      transition: width 0.3s ease;
+    }
+
+    .question-text {
+      font-size: 22px;
+      font-weight: 700;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+      color: white;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      box-shadow: 0 8px 20px var(--accent-glow);
+    }
+
+    .btn-yes { background: var(--yes); }
+    .btn-no { background: var(--no); color: #d1d5e8; }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 20px 0;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .big-number {
+      font-size: 38px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #00cec9, #a29bfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 8px 0;
+    }
+
+    .trait-list {
+      text-align: left;
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .trait-list li {
+      margin-bottom: 8px;
+      list-style: none;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .trait-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: #00cec9;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- START SCREEN -->
+    <div id="start-screen">
+      <span class="badge">Human Rarity Index</span>
+      <h1>How Rare Are You? 🧬</h1>
+      <p>Answer 10 biological & psychological questions to calculate your global statistical rarity.</p>
+      <button class="btn-primary" onclick="startQuiz()">Start the Test</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="hidden">
+      <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+      <span class="badge" id="q-counter">Question 1 of 10</span>
+      <div class="question-text" id="question-text">Loading...</div>
+      <div class="btn-group">
+        <button class="btn-yes" onclick="answer(true)">Yes, I do / can</button>
+        <button class="btn-no" onclick="answer(false)">No, I don't / can't</button>
+      </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="hidden">
+      <span class="badge">Your Rarity Profile</span>
+      <h1>You are 1 in <span id="one-in-x">...</span></h1>
+      <div class="stat-box">
+        <div style="font-size: 13px; color: var(--muted);">RARITY SCORE</div>
+        <div class="big-number" id="rarity-percent">99.4%</div>
+        <div style="font-size: 14px; color: #d1d5e8;" id="rarity-rank">Top 0.6% Rarest Combination</div>
+      </div>
+      <ul class="trait-list" id="rare-traits-list"></ul>
+      <div class="btn-group" style="margin-top: 24px;">
+        <button class="btn-primary" id="share-btn" onclick="copyResult()">📋 Copy Result to Share</button>
+        <button class="btn-no" onclick="location.reload()">Try Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "Are you naturally left-handed?", yesPct: 0.10, trait: "Left-handed (only 10% of humans)" },
+      { q: "Does coriander (cilantro) taste like soap to you?", yesPct: 0.14, trait: "OR6A2 gene carrier — soap-tasting cilantro (14%)" },
+      { q: "Can you voluntarily wiggle your ears?", yesPct: 0.15, trait: "Active auricular muscles — ear wiggler (15%)" },
+      { q: "Do you sneeze when you suddenly look at bright sunlight?", yesPct: 0.25, trait: "Photic sneeze reflex (25%)" },
+      { q: "When you close your eyes and picture an apple, do you see NOTHING (pure blackness)?", yesPct: 0.04, trait: "Aphantasia — zero mental imagery (4%)" },
+      { q: "Can you roll your tongue into a tube shape?", yesPct: 0.70, trait: "Tongue roller (70%)" },
+      { q: "Do you have 'gleeking' ability (shooting saliva from under your tongue on command)?", yesPct: 0.05, trait: "Voluntary gleeker (5%)" },
+      { q: "Do you have a tiny pinhole near the top front of your ear?", yesPct: 0.02, trait: "Preauricular pit (2%)" },
+      { q: "Can you touch your nose with the tip of your tongue?", yesPct: 0.10, trait: "Gorlin sign — nose-to-tongue reach (10%)" },
+      { q: "Do you lack an inner monologue (you don't hear a voice in your head when thinking)?", yesPct: 0.15, trait: "Non-verbal thinker / no inner voice (15%)" }
+    ];
+
+    let current = 0;
+    let combinedProbability = 1;
+    let userRareTraits = [];
+
+    function startQuiz() {
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const item = questions[current];
+      document.getElementById("q-counter").innerText = `Question ${current + 1} of ${questions.length}`;
+      document.getElementById("question-text").innerText = item.q;
+      document.getElementById("progress").style.width = `${((current) / questions.length) * 100}%`;
+    }
+
+    function answer(isYes) {
+      const item = questions[current];
+      const prob = isYes ? item.yesPct : (1 - item.yesPct);
+      combinedProbability *= prob;
+
+      if (isYes && item.yesPct <= 0.25) {
+        userRareTraits.push(item.trait);
+      } else if (!isYes && item.yesPct >= 0.70) {
+        userRareTraits.push("Cannot roll tongue (30%)");
+      }
+
+      current++;
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+
+      const oneIn = Math.round(1 / combinedProbability);
+      const percentile = Math.min(99.99, (100 - (combinedProbability * 100))).toFixed(2);
+
+      document.getElementById("one-in-x").innerText = oneIn.toLocaleString();
+      document.getElementById("rarity-percent").innerText = `${percentile}% Rare`;
+      document.getElementById("rarity-rank").innerText = `Your exact trait combo appears in 1 out of every ${oneIn.toLocaleString()} people`;
+
+      const list = document.getElementById("rare-traits-list");
+      if (userRareTraits.length === 0) {
+        list.innerHTML = "<li>You have a balanced, classic human trait profile!</li>";
+      } else {
+        list.innerHTML = userRareTraits.map(t => `<li>${t}</li>`).join("");
+      }
+    }
+
+    function copyResult() {
+      const oneIn = document.getElementById("one-in-x").innerText;
+      const pct = document.getElementById("rarity-percent").innerText;
+      const text = `🧬 I just took the Human Rarity Test and I'm 1 in ${oneIn} (${pct})! How rare are you? Check here: ${window.location.href}`;
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById("share-btn");
+      btn.innerText = "✅ Copied! Paste anywhere to share";
+      setTimeout(() => { btn.innerText = "📋 Copy Result to Share"; }, 3000);
+    }
+  </script>
+</body>
+</html>
